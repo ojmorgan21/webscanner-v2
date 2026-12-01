@@ -1,0 +1,75 @@
+============================================================
+AI AUDIT REPORT - Honeypot + Scanner Project
+============================================================
+Generated: 2026-12-02T00:40:41.949828
+
+SCOPE: This report is for a local, defensive lab only.
+Target: 127.0.0.1 (localhost). No external targets scanned.
+Ethics: No real credentials were collected. Passwords are never logged.
+
+------------------------------------------------------------
+SECTION 1: SCANNER FINDINGS (baseline.json)
+------------------------------------------------------------
+Raw baseline data: {
+  "baseline_txt": "PAGE: http://127.0.0.1:8080/.env\nPAGE: http://127.0.0.1:8080/admin\nPAGE: http://127.0.0.1:8080/backup.zip"
+}
+
+No specific scanner pattern matched. General advice:
+  Review baseline.json manually and apply least-privilege and patching.
+
+------------------------------------------------------------
+SECTION 2: HONEYPOT FINDINGS (honeypot.log)
+------------------------------------------------------------
+Total honeypot events: 19
+
+Finding: WEB_HIT
+  What: A web request hit the honeypot.
+  Why: Honeypots record scanning and probing behaviour that normal users would not do.
+  Risk: LOW - Informational. Shows interest from a scanner or attacker.
+  Fix: Review the path and user-agent. If it is a scanner, block it or add it to monitoring rules.
+
+Finding: LOGIN_ATTEMPT
+  What: Someone tried to log in to the fake login page.
+  Why: Login pages are a top target for credential stuffing and brute force attacks.
+  Risk: HIGH if this were a real login without rate limiting or MFA.
+  Fix: Add rate limiting, account lockout, CAPTCHA after failures, and MFA. Never log passwords. Only log that a password was submitted.
+
+Finding: FAKE_SSH_HIT
+  What: Someone attempted an SSH connection to the fake SSH listener.
+  Why: Attackers scan the internet for SSH on port 22 and common alt ports to try brute force.
+  Risk: HIGH if this were real SSH with password auth enabled.
+  Fix: Disable password auth, use SSH keys only, change default port, use fail2ban, and allow SSH only from trusted IPs.
+
+Evidence (first 20 events, passwords removed):
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/ UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/.env UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/admin UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/robots.txt UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/sitemap.xml UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/backup.zip UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/?test=' UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:11:10] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/?q=WEBSCANNER_V2_TEST_12345 UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:28:54] WEB HIT - IP=127.0.0.1 METHOD=POST PATH=/login UA=curl/8.12.1
+  - [2026-12-02T00:28:54] LOGIN ATTEMPT - IP=127.0.0.1 USERNAME='admin' PASSWORD_SUBMITTED=True
+  - [2026-12-02T00:29:08] FAKE SSH HIT - IP=127.0.0.1 PORT=2222
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/ UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/.env UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/admin UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/robots.txt UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/sitemap.xml UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/backup.zip UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/?test=' UA=WEBSCANNER-V2/1.0
+  - [2026-12-02T00:36:33] WEB HIT - IP=127.0.0.1 METHOD=GET PATH=/?q=WEBSCANNER_V2_TEST_12345 UA=WEBSCANNER-V2/1.0
+
+------------------------------------------------------------
+SECTION 3: SUMMARY AND NEXT STEPS
+------------------------------------------------------------
+1. Patch and harden: apply the Fixes above, starting with HIGH risk items.
+2. Reduce attack surface: close unused ports and hide version info.
+3. Protect logins: rate limit, MFA, and never log passwords.
+4. Protect SSH: keys only, fail2ban, firewall allow-list.
+5. Re-scan: run scanner.py again after fixes and compare to baseline.json.
+
+Disclaimer: This is an educational defensive lab report.
+It is not a replacement for a professional penetration test.
+============================================================
